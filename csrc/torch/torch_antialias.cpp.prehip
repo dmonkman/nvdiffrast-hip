@@ -46,7 +46,7 @@ TopologyHashWrapper antialias_construct_topology_hash(torch::Tensor tri)
 
     // Construct the hash tensor and get pointer.
     torch::TensorOptions opts = torch::TensorOptions().dtype(torch::kInt32).device(torch::kCUDA);
-    torch::Tensor ev_hash = torch::zeros({(uint64_t)p.allocTriangles * AA_HASH_ELEMENTS_PER_TRIANGLE(p.allocTriangles) * 4}, opts);
+    torch::Tensor ev_hash = torch::zeros({static_cast<int64_t>(p.allocTriangles) * AA_HASH_ELEMENTS_PER_TRIANGLE(p.allocTriangles) * 4}, opts);
     p.evHash = (uint4*)(ev_hash.data_ptr<int>());
 
     // Check alignment.

@@ -100,8 +100,8 @@ static void set_modes(TextureKernelParams &p, int filter_mode,
 
 TextureMipWrapper texture_construct_mip(torch::Tensor tex, int max_mip_level,
                                         bool cube_mode) {
-  const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(tex));
-  hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+  const at::cuda::OptionalCUDAGuard device_guard(device_of(tex));
+  hipStream_t stream = at::cuda::getCurrentCUDAStream();
   TextureKernelParams p = {}; // Initialize all fields to zero.
   p.mipLevelLimit = max_mip_level;
   p.boundaryMode = cube_mode ? TEX_BOUNDARY_MODE_CUBE : TEX_BOUNDARY_MODE_WRAP;
@@ -187,8 +187,8 @@ torch::Tensor texture_fwd_mip(torch::Tensor tex, torch::Tensor uv,
                               TextureMipWrapper mip_wrapper,
                               std::vector<torch::Tensor> mip_stack,
                               int filter_mode, int boundary_mode) {
-  const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(tex));
-  hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+  const at::cuda::OptionalCUDAGuard device_guard(device_of(tex));
+  hipStream_t stream = at::cuda::getCurrentCUDAStream();
   TextureKernelParams p = {}; // Initialize all fields to zero.
   bool has_mip_stack = (mip_stack.size() > 0);
   torch::Tensor &mip_w = mip_wrapper.mip; // Unwrap.
@@ -483,8 +483,8 @@ texture_grad_linear_mipmap_linear(torch::Tensor tex, torch::Tensor uv,
                                   TextureMipWrapper mip_wrapper,
                                   std::vector<torch::Tensor> mip_stack,
                                   int filter_mode, int boundary_mode) {
-  const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(tex));
-  hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+  const at::cuda::OptionalCUDAGuard device_guard(device_of(tex));
+  hipStream_t stream = at::cuda::getCurrentCUDAStream();
   TextureKernelParams p = {}; // Initialize all fields to zero.
   bool has_mip_stack = (mip_stack.size() > 0);
   torch::Tensor &mip_w = mip_wrapper.mip; // Unwrap.

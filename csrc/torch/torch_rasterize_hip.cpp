@@ -27,14 +27,14 @@ void RasterizeGradKernelDb(const RasterizeGradParams p);
 
 RasterizeCRStateWrapper::RasterizeCRStateWrapper(int cudaDeviceIdx_)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(cudaDeviceIdx_);
+    const at::cuda::OptionalCUDAGuard device_guard(cudaDeviceIdx_);
     cudaDeviceIdx = cudaDeviceIdx_;
     cr = new CR::CudaRaster();
 }
 
 RasterizeCRStateWrapper::~RasterizeCRStateWrapper(void)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(cudaDeviceIdx);
+    const at::cuda::OptionalCUDAGuard device_guard(cudaDeviceIdx);
     delete cr;
 }
 
@@ -43,8 +43,8 @@ RasterizeCRStateWrapper::~RasterizeCRStateWrapper(void)
 
 std::tuple<torch::Tensor, torch::Tensor> rasterize_fwd_cuda(RasterizeCRStateWrapper& stateWrapper, torch::Tensor pos, torch::Tensor tri, std::tuple<int, int> resolution, torch::Tensor ranges, int peeling_idx)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(pos));
-    hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+    const at::cuda::OptionalCUDAGuard device_guard(device_of(pos));
+    hipStream_t stream = at::cuda::getCurrentCUDAStream();
     CR::CudaRaster* cr = stateWrapper.cr;
 
     // Check inputs.
@@ -171,8 +171,8 @@ std::tuple<torch::Tensor, torch::Tensor> rasterize_fwd_cuda(RasterizeCRStateWrap
 
 torch::Tensor rasterize_grad_db(torch::Tensor pos, torch::Tensor tri, torch::Tensor out, torch::Tensor dy, torch::Tensor ddb)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(pos));
-    hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+    const at::cuda::OptionalCUDAGuard device_guard(device_of(pos));
+    hipStream_t stream = at::cuda::getCurrentCUDAStream();
     RasterizeGradParams p;
     bool enable_db = ddb.defined();
 

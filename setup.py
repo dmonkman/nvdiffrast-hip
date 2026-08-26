@@ -78,13 +78,19 @@ else:
 
 # Compiler flags
 if IS_HIP:
-    # HIP/ROCm build flags
+    archs = os.getenv("GPU_ARCHS", "native").split(";")
+    _rocm = os.getenv("ROCM_PATH", "")
+    _nvcc = ["-DNVDR_TORCH", "-D__HIP_PLATFORM_AMD__", "-fms-extensions"]
+    _nvcc += [f"--offload-arch={a}" for a in archs]
+    if _rocm:
+        _nvcc += [
+            f"--hip-path={_rocm}",
+            f"--rocm-path={_rocm}",
+            f"--rocm-device-lib-path={os.path.join(_rocm,'lib','llvm','amdgcn','bitcode')}",
+        ]
     extra_compile_args = {
         "cxx": ["-DNVDR_TORCH", "-D__HIP_PLATFORM_AMD__"],
-        "nvcc": [  # hipcc still uses 'nvcc' key in CUDAExtension
-            "-DNVDR_TORCH",
-            "-D__HIP_PLATFORM_AMD__",
-        ],
+        "nvcc": _nvcc,
     }
 else:
     # CUDA build flags
@@ -100,6 +106,8 @@ setuptools.setup(
             "_nvdiffrast_c",
             sources=sources,
             extra_compile_args=extra_compile_args,
+            library_dirs=[os.path.join(os.path.dirname(torch.__file__), "lib")],
+            libraries=["torch_hip", "c10_hip", "torch", "c10"],
         )
     ],
     cmdclass={"build_ext": BuildExtension},

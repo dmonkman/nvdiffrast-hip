@@ -1,20 +1,23 @@
 [build-system]
 requires = [
-  "setuptools>=64",
-  "wheel",
-  "ninja",
+  "setuptools>=77", 
+  "wheel", 
+  "ninja"
 ]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "nvdiffrast"
-version = "0.4.0"
-description = "nvdiffrast - modular primitives for high-performance differentiable rendering"
+version = "0.4.0+rocm10.0"
+description = "nvdiffrast - modular primitives for high-performance differentiable rendering (AMD ROCm fork)"
 readme = "README.md"
-requires-python = ">=3.6"
-#license = "LicenseRef-NSCL"
-#license-files = ["LICENSE.txt"]
+requires-python = ">=3.12"
+license = "LicenseRef-NSCL"
+license-files = ["LICENSE.txt"]
 authors = [{name = "Samuli Laine", email = "slaine@nvidia.com"}]
+maintainers = [
+    { name = "Drayton Monkman", email = "dmonkman@proton.me" }
+]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
@@ -22,8 +25,11 @@ classifiers = [
 dependencies = ["numpy"]
 
 [project.urls]
-Homepage = "https://github.com/NVlabs/nvdiffrast"
-Repository = "https://github.com/NVlabs/nvdiffrast"
+Homepage = "https://github.com/dmonkman/nvdiffrast-ROCm"
+Repository = "https://github.com/dmonkman/nvdiffrast-ROCm"
+"Bug Tracker" = "https://github.com/dmonkman/nvdiffrast-ROCm/issues"
+Upstream = "https://github.com/Cardboard-box-a/nvdiffrast-hip"
+Original = "https://github.com/NVlabs/nvdiffrast"
 Documentation = "https://nvlabs.github.io/nvdiffrast/"
 
 [tool.setuptools.packages.find]

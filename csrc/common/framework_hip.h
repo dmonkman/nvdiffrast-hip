@@ -24,9 +24,9 @@
 #include <ATen/hip/impl/HIPGuardImplMasqueradingAsCUDA.h>
 #include <c10/hip/HIPStream.h>
 #else
-#include <ATen/hip/HIPContext.h>
-#include <ATen/hip/HIPUtils.h>
-#include <ATen/hip/impl/HIPGuardImplMasqueradingAsCUDA.h>
+#include <ATen/hip\HIPContext.h>
+#include <ATen/hip\HIPUtils.h>
+#include <c10/hip/HIPGuard.h>
 #endif
 
 #include <pybind11/numpy.h>

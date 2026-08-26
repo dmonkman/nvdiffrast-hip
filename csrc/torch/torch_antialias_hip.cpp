@@ -25,8 +25,8 @@ void AntialiasGradKernel            (const AntialiasKernelParams p);
 
 TopologyHashWrapper antialias_construct_topology_hash(torch::Tensor tri)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(tri));
-    hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+    const at::cuda::OptionalCUDAGuard device_guard(device_of(tri));
+    hipStream_t stream = at::cuda::getCurrentCUDAStream();
     AntialiasKernelParams p = {}; // Initialize all fields to zero.
 
     // Check inputs.
@@ -47,7 +47,7 @@ TopologyHashWrapper antialias_construct_topology_hash(torch::Tensor tri)
 
     // Construct the hash tensor and get pointer.
     torch::TensorOptions opts = torch::TensorOptions().dtype(torch::kInt32).device(torch::kCUDA);
-    torch::Tensor ev_hash = torch::zeros({(uint64_t)p.allocTriangles * AA_HASH_ELEMENTS_PER_TRIANGLE(p.allocTriangles) * 4}, opts);
+    torch::Tensor ev_hash = torch::zeros({static_cast<int64_t>(p.allocTriangles) * AA_HASH_ELEMENTS_PER_TRIANGLE(p.allocTriangles) * 4}, opts);
     p.evHash = (uint4*)(ev_hash.data_ptr<int>());
 
     // Check alignment.
@@ -68,8 +68,8 @@ TopologyHashWrapper antialias_construct_topology_hash(torch::Tensor tri)
 
 std::tuple<torch::Tensor, torch::Tensor> antialias_fwd(torch::Tensor color, torch::Tensor rast, torch::Tensor pos, torch::Tensor tri, TopologyHashWrapper topology_hash_wrap)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(color));
-    hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+    const at::cuda::OptionalCUDAGuard device_guard(device_of(color));
+    hipStream_t stream = at::cuda::getCurrentCUDAStream();
     AntialiasKernelParams p = {}; // Initialize all fields to zero.
     p.instance_mode = (pos.sizes().size() > 2) ? 1 : 0;
     torch::Tensor& topology_hash = topology_hash_wrap.ev_hash; // Unwrap.
@@ -160,8 +160,8 @@ std::tuple<torch::Tensor, torch::Tensor> antialias_fwd(torch::Tensor color, torc
 
 std::tuple<torch::Tensor, torch::Tensor> antialias_grad(torch::Tensor color, torch::Tensor rast, torch::Tensor pos, torch::Tensor tri, torch::Tensor dy, torch::Tensor work_buffer)
 {
-    const at::hip::OptionalHIPGuardMasqueradingAsCUDA device_guard(device_of(color));
-    hipStream_t stream = at::hip::getCurrentHIPStreamMasqueradingAsCUDA();
+    const at::cuda::OptionalCUDAGuard device_guard(device_of(color));
+    hipStream_t stream = at::cuda::getCurrentCUDAStream();
     AntialiasKernelParams p = {}; // Initialize all fields to zero.
     p.instance_mode = (pos.sizes().size() > 2) ? 1 : 0;
 
